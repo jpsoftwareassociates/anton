@@ -1,0 +1,23 @@
+# Compiled binaries and build artifacts
+/anton
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage.out
+
+# Local cluster inventories and secrets
+cluster.yaml
+cluster.yml
+cluster.local.yaml
+cluster.local.yml
+*.local.yaml
+*.local.yml
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/

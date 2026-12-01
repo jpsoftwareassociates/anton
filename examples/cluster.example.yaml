@@ -1,0 +1,51 @@
+version: 1
+
+nodes:
+  anchor:
+    tags: [linux, always-on, lan-relay]
+    transport:
+      type: cloudflared-ssh
+      host: anchor-ssh.example.com
+      user: runner
+    supervisor:
+      type: systemd-user
+
+  workstation:
+    tags: [wsl2, gpu, high-ram]
+    transport:
+      type: ssh
+      target: runner@workstation
+    power:
+      driver: wol
+      mac: "00:11:22:33:44:55"
+      broadcast: "192.168.1.255"
+      port: 9
+      relay_node: anchor
+      wake_timeout: 90s
+    guardrails:
+      min_free_disk_gib: 10
+      min_free_ram_mib: 2048
+    supervisor:
+      type: systemd-user
+    workloads:
+      worker:
+        type: service
+        unit: "my-worker@.service"
+        slots: 3
+        drain_latch: "~/.local/state/anton/worker.drain"
+
+  laptop:
+    tags: [darwin_arm64, burst]
+    transport:
+      type: local
+    guardrails:
+      min_free_disk_gib: 10
+      min_free_swap_mib: 512
+      requires_ac_power: true
+    supervisor:
+      type: launchd
+    workloads:
+      worker:
+        type: exec
+        command: ["/usr/local/bin/my-worker", "--ephemeral"]
+        drain_latch: "~/.local/state/anton/worker.drain"
