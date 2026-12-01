@@ -37,6 +37,22 @@ anton drain <node|--tag>    # Gracefully drain workloads without killing active 
 anton off <node|--tag>      # Stop/unload workloads cleanly
 ```
 
+## Live Home-Cluster Smoke Protocol
+
+After building `anton`, operators can verify a real local cluster inventory using a gitignored `cluster.yaml`:
+
+```bash
+cp examples/cluster.example.yaml cluster.yaml
+# Edit cluster.yaml with your real hostnames, MAC addresses, and workloads.
+
+./anton list                    # Verify parsed node IDs, tags, transports, and workloads
+./anton status                  # Probe live reachability, guardrails, and current workload state
+./anton wake <node>             # Send Wake-on-LAN (direct or via relay_node) and wait until reachable
+./anton up --dry-run <node>     # Preview wake, guardrail checks, and start plan without mutating state
+```
+
+Once the `--dry-run` plan matches expectations, run `./anton up <node>` to start workloads, `./anton drain <node>` to set the drain latch gracefully, and `./anton off <node>` to stop workloads cleanly.
+
 ## Roadmap
 
 - **Milestone 1 (`v0.1.0`) — Core Framework MVP**: Declarative `cluster.yaml` loader, `local`/`ssh`/`cloudflared-ssh` transports, Wake-on-LAN + peer relay, headroom guardrails, `systemd-user`/`launchd`/`exec` supervisors, CLI engine, and E2E verification suite.
